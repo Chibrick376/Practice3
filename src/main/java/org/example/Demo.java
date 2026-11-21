@@ -5,6 +5,7 @@ public class Demo
 
     public static void main(String[] args)
     {
+        AccountFactory accountFactory = new DefaultAccountFactory();
         TransferService transferService = new TransferService(
                 new NoCommission(),
                 new ConsoleNotificationService(),
@@ -12,10 +13,10 @@ public class Demo
                 new TransactionJournal()
         );
 
-        BankAccount from = new DebitAccount(
-                new AccountNumber("0000000001"), "Ivan", 10_000);
-        BankAccount to = new DebitAccount(
-                new AccountNumber("0000000002"), "Petr", 2_000);
+        BankAccount from = accountFactory.create(
+                AccountType.DEBIT, new AccountNumber("0000000001"), "Ivan", 10_000);
+        BankAccount to = accountFactory.create(
+                AccountType.DEBIT, new AccountNumber("0000000002"), "Petr", 2_000);
 
         System.out.println("=== Успешный перевод ===");
         try
@@ -79,10 +80,10 @@ public class Demo
                 new BlockedAccountRegistry(),
                 new TransactionJournal()
         );
-        BankAccount from2 = new DebitAccount(
-                new AccountNumber("0000000003"), "Anna", 20_000);
-        BankAccount to2 = new DebitAccount(
-                new AccountNumber("0000000004"), "Olga", 1_000);
+        BankAccount from2 = accountFactory.create(
+                AccountType.DEBIT, new AccountNumber("0000000003"), "Anna", 20_000);
+        BankAccount to2 = accountFactory.create(
+                AccountType.DEBIT, new AccountNumber("0000000004"), "Olga", 1_000);
 
         try
         {
