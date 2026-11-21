@@ -56,6 +56,32 @@ class TransactionFileImporterTest
         assertEquals(List.of(), importer.load(file));
     }
 
+    @Test
+    void countsOnlySuccessfulStatusesInLargeFile() throws IOException
+    {
+        Path file = tempDir.resolve("large.txt");
+        try (var writer = Files.newBufferedWriter(file))
+        {
+            writer.write("id;from;to;amount;status\n");
+            for (int id = 1; id <= 10_000; id++)
+            {
+                String status = id % 4 == 0 ? "SUCCESS" : "REJECTED";
+                writer.write(id + ";1111111111;2222222222;10.0;" + status + "\n");
+            }
+        }
+
+        assertEquals(2_500L, importer.countSuccessful(file));
+    }
+
+    @Test
+    void countsZeroForHeaderOnlyFile() throws IOException
+    {
+        Path file = tempDir.resolve("empty-count.txt");
+        new TransactionFileExporter().export(file, List.of());
+
+        assertEquals(0L, importer.countSuccessful(file));
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {
             "2;1111111111;2222222222;50.0",
@@ -71,6 +97,9 @@ class TransactionFileImporterTest
         IOException exception = assertThrows(IOException.class, () -> importer.load(file));
 
         assertTrue(exception.getMessage().contains("line 3"));
+
+        IOException countException = assertThrows(IOException.class, () -> importer.countSuccessful(file));
+        assertEquals(exception.getMessage(), countException.getMessage());
     }
 
     @Test

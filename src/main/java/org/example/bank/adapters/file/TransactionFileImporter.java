@@ -18,8 +18,7 @@ public class TransactionFileImporter
 
         try (BufferedReader reader = Files.newBufferedReader(path))
         {
-            if (!TransactionFileExporter.HEADER.equals(reader.readLine()))
-                throw new IOException("Invalid transaction header at line 1");
+            readHeader(reader);
 
             long lineNumber = 1;
             String line;
@@ -30,6 +29,31 @@ public class TransactionFileImporter
         }
 
         return transactions;
+    }
+
+    public long countSuccessful(Path path) throws IOException
+    {
+        try (BufferedReader reader = Files.newBufferedReader(path))
+        {
+            readHeader(reader);
+
+            long count = 0;
+            long lineNumber = 1;
+            String line;
+            while ((line = reader.readLine()) != null)
+            {
+                TransactionDto transaction = parse(line, ++lineNumber);
+                if (TransactionStatus.SUCCESS.name().equals(transaction.status()))
+                    count++;
+            }
+            return count;
+        }
+    }
+
+    private void readHeader(BufferedReader reader) throws IOException
+    {
+        if (!TransactionFileExporter.HEADER.equals(reader.readLine()))
+            throw new IOException("Invalid transaction header at line 1");
     }
 
     private TransactionDto parse(String line, long lineNumber) throws IOException
