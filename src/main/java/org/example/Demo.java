@@ -8,11 +8,15 @@ public class Demo
         AccountFactory accountFactory = new DefaultAccountFactory();
         NotificationService notificationService = new LoggingNotificationDecorator(
                 new ConsoleNotificationService());
+        TransferEventPublisher transferEvents = new TransferEventPublisher();
+        transferEvents.subscribe(transaction ->
+                notificationService.notify("Transfer " + transaction.amount() + " completed"));
+
         TransferService transferService = new TransferService(
                 new NoCommission(),
-                notificationService,
                 new BlockedAccountRegistry(),
-                new TransactionJournal()
+                new TransactionJournal(),
+                transferEvents
         );
 
         BankAccount from = accountFactory.create(
@@ -78,9 +82,9 @@ public class Demo
         System.out.println("=== Перевод с комиссией 1% ===");
         TransferService withCommission = new TransferService(
                 new PercentCommission(1),
-                notificationService,
                 new BlockedAccountRegistry(),
-                new TransactionJournal()
+                new TransactionJournal(),
+                transferEvents
         );
         BankAccount from2 = accountFactory.create(
                 AccountType.DEBIT, new AccountNumber("0000000003"), "Anna", 20_000);

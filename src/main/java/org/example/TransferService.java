@@ -6,7 +6,7 @@ public class TransferService
     private static final double MAX_TRANSFER_AMOUNT = 50_000;
 
     private final CommissionPolicy commissionPolicy;
-    private final NotificationService notificationService;
+    private final TransferEventPublisher transferEvents;
     private final BlockedAccountRegistry blockedAccounts;
     private final TransactionJournal journal;
 
@@ -15,19 +15,37 @@ public class TransferService
                            BlockedAccountRegistry blockedAccounts,
                            TransactionJournal journal)
     {
+        this(commissionPolicy, blockedAccounts, journal, notificationEvents(notificationService));
+    }
+
+    public TransferService(CommissionPolicy commissionPolicy,
+                           BlockedAccountRegistry blockedAccounts,
+                           TransactionJournal journal,
+                           TransferEventPublisher transferEvents)
+    {
         if (commissionPolicy == null)
             throw new IllegalArgumentException("Commission policy must not be null");
-        if (notificationService == null)
-            throw new IllegalArgumentException("Notification service must not be null");
+        if (transferEvents == null)
+            throw new IllegalArgumentException("Transfer event publisher must not be null");
         if (blockedAccounts == null)
             throw new IllegalArgumentException("Blocked account registry must not be null");
         if (journal == null)
             throw new IllegalArgumentException("Transaction journal must not be null");
 
         this.commissionPolicy = commissionPolicy;
-        this.notificationService = notificationService;
+        this.transferEvents = transferEvents;
         this.blockedAccounts = blockedAccounts;
         this.journal = journal;
+    }
+
+    private static TransferEventPublisher notificationEvents(NotificationService notificationService)
+    {
+        if (notificationService == null)
+            throw new IllegalArgumentException("Notification service must not be null");
+
+        TransferEventPublisher events = new TransferEventPublisher();
+        events.subscribe(transaction -> notificationService.notify("Transfer " + transaction.amount() + " completed"));
+        return events;
     }
 
     public BlockedAccountRegistry getBlockedAccounts()
@@ -56,13 +74,13 @@ public class TransferService
 
         to.deposit(amount);
 
-        journal.add(new Transaction(
+        Transaction transaction = new Transaction(
                 TransactionType.TRANSFER,
                 from.getNumber(),
                 amount,
                 TransactionStatus.SUCCESS
-        ));
-
-        notificationService.notify("Transfer " + amount + " completed");
+        );
+        journal.add(transaction);
+        transferEvents.publish(transaction);
     }
 }
