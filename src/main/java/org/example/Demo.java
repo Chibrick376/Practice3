@@ -6,9 +6,11 @@ public class Demo
     public static void main(String[] args)
     {
         AccountFactory accountFactory = new DefaultAccountFactory();
+        NotificationService notificationService = new LoggingNotificationDecorator(
+                new ConsoleNotificationService());
         TransferService transferService = new TransferService(
                 new NoCommission(),
-                new ConsoleNotificationService(),
+                notificationService,
                 new BlockedAccountRegistry(),
                 new TransactionJournal()
         );
@@ -76,7 +78,7 @@ public class Demo
         System.out.println("=== Перевод с комиссией 1% ===");
         TransferService withCommission = new TransferService(
                 new PercentCommission(1),
-                new ConsoleNotificationService(),
+                notificationService,
                 new BlockedAccountRegistry(),
                 new TransactionJournal()
         );
