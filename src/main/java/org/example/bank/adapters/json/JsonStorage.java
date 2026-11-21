@@ -1,0 +1,23 @@
+package org.example.bank.adapters.json;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.example.bank.adapters.dto.AccountDto;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+public class JsonStorage
+{
+    private final ObjectMapper mapper = new ObjectMapper();
+
+    public void saveAccounts(Path path, List<AccountDto> accounts) throws IOException
+    {
+        Path parent = path.getParent();
+        if (parent != null)
+            Files.createDirectories(parent);
+
+        mapper.writerWithDefaultPrettyPrinter().writeValue(path.toFile(), accounts);
+    }
+}
