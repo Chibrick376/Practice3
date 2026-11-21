@@ -1,5 +1,11 @@
 package org.example;
 
+import org.example.bank.application.TransactionIndex;
+import org.example.bank.domain.AccountNumber;
+import org.example.bank.domain.Transaction;
+import org.example.bank.domain.TransactionStatus;
+import org.example.bank.domain.TransactionType;
+
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

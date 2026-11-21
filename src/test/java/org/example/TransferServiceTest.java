@@ -1,5 +1,22 @@
 package org.example;
 
+import org.example.bank.application.BlockedAccountRegistry;
+import org.example.bank.application.TransactionJournal;
+import org.example.bank.application.TransferService;
+import org.example.bank.domain.AccountNumber;
+import org.example.bank.domain.BankAccount;
+import org.example.bank.domain.CreditAccount;
+import org.example.bank.domain.DebitAccount;
+import org.example.bank.domain.InsufficientFundsException;
+import org.example.bank.domain.NoCommission;
+import org.example.bank.domain.PercentCommission;
+import org.example.bank.domain.SavingsAccount;
+import org.example.bank.domain.Transaction;
+import org.example.bank.domain.TransactionStatus;
+import org.example.bank.domain.TransactionType;
+import org.example.bank.domain.TransferLimitExceededException;
+import org.example.bank.ports.NotificationService;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

@@ -1,5 +1,12 @@
 package org.example;
 
+import org.example.bank.domain.AccountNumber;
+import org.example.bank.domain.AccountUtils;
+import org.example.bank.domain.BankAccount;
+import org.example.bank.domain.CreditAccount;
+import org.example.bank.domain.DebitAccount;
+import org.example.bank.domain.SavingsAccount;
+
 import java.util.ArrayList;
 import java.util.List;
 

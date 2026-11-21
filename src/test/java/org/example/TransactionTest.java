@@ -1,5 +1,10 @@
 package org.example;
 
+import org.example.bank.domain.AccountNumber;
+import org.example.bank.domain.Transaction;
+import org.example.bank.domain.TransactionStatus;
+import org.example.bank.domain.TransactionType;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

@@ -1,5 +1,9 @@
 package org.example;
 
+import org.example.bank.domain.AccountNumber;
+import org.example.bank.domain.BankAccount;
+import org.example.bank.domain.DebitAccount;
+
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

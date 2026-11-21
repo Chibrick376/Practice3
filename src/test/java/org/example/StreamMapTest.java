@@ -1,5 +1,16 @@
 package org.example;
 
+import org.example.bank.adapters.InMemoryRepository;
+import org.example.bank.application.AccountSummary;
+import org.example.bank.application.BankService;
+import org.example.bank.application.BlockedAccountRegistry;
+import org.example.bank.application.TransactionJournal;
+import org.example.bank.application.TransferService;
+import org.example.bank.domain.AccountNumber;
+import org.example.bank.domain.CreditAccount;
+import org.example.bank.domain.DebitAccount;
+import org.example.bank.domain.NoCommission;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

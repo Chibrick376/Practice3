@@ -1,5 +1,9 @@
 package org.example;
 
+import org.example.bank.application.TransferQueue;
+import org.example.bank.application.TransferRequest;
+import org.example.bank.domain.AccountNumber;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

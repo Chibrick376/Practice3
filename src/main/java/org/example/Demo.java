@@ -1,5 +1,22 @@
 package org.example;
 
+import org.example.bank.adapters.ConsoleNotificationService;
+import org.example.bank.adapters.LoggingNotificationDecorator;
+import org.example.bank.application.BlockedAccountRegistry;
+import org.example.bank.application.TransactionJournal;
+import org.example.bank.application.TransferEventPublisher;
+import org.example.bank.application.TransferService;
+import org.example.bank.domain.AccountFactory;
+import org.example.bank.domain.AccountNumber;
+import org.example.bank.domain.AccountType;
+import org.example.bank.domain.BankAccount;
+import org.example.bank.domain.DefaultAccountFactory;
+import org.example.bank.domain.InsufficientFundsException;
+import org.example.bank.domain.NoCommission;
+import org.example.bank.domain.PercentCommission;
+import org.example.bank.domain.TransferLimitExceededException;
+import org.example.bank.ports.NotificationService;
+
 public class Demo
 {
 

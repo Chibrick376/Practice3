@@ -1,5 +1,7 @@
 package org.example;
 
+import org.example.bank.ports.NotificationService;
+
 /**
  * Тестовая реализация NotificationService.
  * Не печатает в консоль, а запоминает количество
