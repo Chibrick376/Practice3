@@ -60,8 +60,11 @@ public abstract class BankAccount implements Identifiable<AccountNumber>
     }
 
     /**
-     * Снятие денег со счёта.
-     * Успех — нормальное завершение, ошибка — исключение.
+     * Уменьшает баланс на указанную сумму в пределах доступных средств счёта.
+     * При отказе баланс сохраняется.
+     *
+     * @throws IllegalArgumentException если сумма неположительная
+     * @throws InsufficientFundsException если сумма превышает доступные средства
      */
     public abstract void withdraw(double amount);
 

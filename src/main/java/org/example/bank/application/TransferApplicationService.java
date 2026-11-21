@@ -2,14 +2,14 @@ package org.example.bank.application;
 
 import org.example.bank.domain.AccountNumber;
 import org.example.bank.domain.BankAccount;
-import org.example.bank.ports.Repository;
+import org.example.bank.ports.RepositoryReader;
 
 public class TransferApplicationService
 {
-    private final Repository<AccountNumber, BankAccount> accounts;
+    private final RepositoryReader<AccountNumber, BankAccount> accounts;
     private final TransferService transferService;
 
-    public TransferApplicationService(Repository<AccountNumber, BankAccount> accounts,
+    public TransferApplicationService(RepositoryReader<AccountNumber, BankAccount> accounts,
                                       TransferService transferService)
     {
         if (accounts == null)

@@ -2,14 +2,11 @@ package org.example.bank.ports;
 
 import org.example.bank.domain.Identifiable;
 
-import java.util.List;
-
 public interface Repository<ID, T extends Identifiable<ID>>
+        extends RepositoryReader<ID, T>
 {
     void save(T value);
-    T findById(ID id);
     boolean existsById(ID id);
     boolean deleteById(ID id);
-    List<T> findAll();
     int size();
 }

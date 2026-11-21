@@ -4,7 +4,7 @@ import org.example.bank.domain.AccountNumber;
 import org.example.bank.domain.BankAccount;
 import org.example.bank.domain.CreditAccount;
 import org.example.bank.domain.DebitAccount;
-import org.example.bank.ports.Repository;
+import org.example.bank.ports.RepositoryReader;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -15,9 +15,9 @@ import java.util.stream.Collectors;
 
 public class BankReportService
 {
-    private final Repository<AccountNumber, BankAccount> accounts;
+    private final RepositoryReader<AccountNumber, BankAccount> accounts;
 
-    public BankReportService(Repository<AccountNumber, BankAccount> accounts)
+    public BankReportService(RepositoryReader<AccountNumber, BankAccount> accounts)
     {
         if (accounts == null)
             throw new IllegalArgumentException("Repository must not be null");
