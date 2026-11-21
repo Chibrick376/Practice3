@@ -1,6 +1,8 @@
 package org.example;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.sun.net.httpserver.HttpServer;
+import org.example.bank.adapters.dto.RateDto;
 import org.example.bank.adapters.http.ExternalRatesClient;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,22 +40,25 @@ class ExternalRatesClientTest
     void sendsGetAndReturnsBodyForNonDefaultSuccessStatus() throws Exception
     {
         String body = "{\"currency\":\"USD\",\"value\":91.5}";
-        server.createContext("/rates", exchange ->
-        {
-            try (exchange)
-            {
-                if (!"GET".equals(exchange.getRequestMethod()))
-                {
-                    exchange.sendResponseHeaders(405, -1);
-                    return;
-                }
-                byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
-                exchange.sendResponseHeaders(202, bytes.length);
-                exchange.getResponseBody().write(bytes);
-            }
-        });
+        respondWithBody(202, body);
 
         assertEquals(body, client.get(url()));
+    }
+
+    @Test
+    void mapsJsonResponseToRateDto() throws Exception
+    {
+        respondWithBody(200, "{\"currency\":\"USD\",\"value\":91.5}");
+
+        assertEquals(new RateDto("USD", 91.5), client.getRate(url()));
+    }
+
+    @Test
+    void rejectsMalformedJsonResponse()
+    {
+        respondWithBody(200, "{\"currency\":");
+
+        assertThrows(JsonProcessingException.class, () -> client.getRate(url()));
     }
 
     @ParameterizedTest
@@ -71,6 +76,24 @@ class ExternalRatesClientTest
         IllegalStateException failure = assertThrows(IllegalStateException.class, () -> client.get(url()));
 
         assertEquals("HTTP error: " + status, failure.getMessage());
+    }
+
+    private void respondWithBody(int status, String body)
+    {
+        server.createContext("/rates", exchange ->
+        {
+            try (exchange)
+            {
+                if (!"GET".equals(exchange.getRequestMethod()))
+                {
+                    exchange.sendResponseHeaders(405, -1);
+                    return;
+                }
+                byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+                exchange.sendResponseHeaders(status, bytes.length);
+                exchange.getResponseBody().write(bytes);
+            }
+        });
     }
 
     private String url()

@@ -1,5 +1,8 @@
 package org.example.bank.adapters.http;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.example.bank.adapters.dto.RateDto;
+
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -9,6 +12,12 @@ import java.net.http.HttpResponse;
 public class ExternalRatesClient
 {
     private final HttpClient client = HttpClient.newHttpClient();
+    private final ObjectMapper mapper = new ObjectMapper();
+
+    public RateDto getRate(String url) throws IOException, InterruptedException
+    {
+        return mapper.readValue(get(url), RateDto.class);
+    }
 
     public String get(String url) throws IOException, InterruptedException
     {
