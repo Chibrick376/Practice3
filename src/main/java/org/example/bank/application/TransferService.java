@@ -86,7 +86,8 @@ public class TransferService
                 TransactionType.TRANSFER,
                 from.getNumber(),
                 amount,
-                TransactionStatus.SUCCESS
+                TransactionStatus.SUCCESS,
+                to.getNumber()
         );
         journal.add(transaction);
         transferEvents.publish(transaction);

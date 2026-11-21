@@ -7,6 +7,11 @@ public record Transaction(
         TransactionType type,
         AccountNumber account,
         double amount,
-        TransactionStatus status)
+        TransactionStatus status,
+        AccountNumber destination)
 {
+    public Transaction(TransactionType type, AccountNumber account, double amount, TransactionStatus status)
+    {
+        this(type, account, amount, status, null);
+    }
 }
