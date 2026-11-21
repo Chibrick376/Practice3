@@ -1,5 +1,6 @@
 package org.example.bank.adapters.json;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.example.bank.adapters.dto.AccountDto;
 
@@ -19,5 +20,10 @@ public class JsonStorage
             Files.createDirectories(parent);
 
         mapper.writerWithDefaultPrettyPrinter().writeValue(path.toFile(), accounts);
+    }
+
+    public List<AccountDto> loadAccounts(Path path) throws IOException
+    {
+        return mapper.readValue(path.toFile(), new TypeReference<List<AccountDto>>() {});
     }
 }
