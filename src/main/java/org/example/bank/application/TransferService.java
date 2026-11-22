@@ -1,5 +1,6 @@
 package org.example.bank.application;
 
+import org.example.bank.application.annotations.Audited;
 import org.example.bank.domain.BankAccount;
 import org.example.bank.domain.CommissionPolicy;
 import org.example.bank.domain.Transaction;
@@ -8,6 +9,7 @@ import org.example.bank.domain.TransactionType;
 import org.example.bank.domain.TransferLimitExceededException;
 import org.example.bank.ports.NotificationService;
 
+@Audited
 public class TransferService
 {
 

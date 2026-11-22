@@ -1,5 +1,6 @@
 package org.example.bank.application;
 
+import org.example.bank.application.annotations.RequiresRole;
 import org.example.bank.domain.AccountNumber;
 import org.example.bank.domain.BankAccount;
 import org.example.bank.ports.Repository;
@@ -29,6 +30,7 @@ public class AccountService
         return accounts.findById(number);
     }
 
+    @RequiresRole("ADMIN")
     public boolean closeAccount(AccountNumber number)
     {
         return accounts.deleteById(number);
