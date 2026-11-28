@@ -10,7 +10,7 @@ public abstract class BankAccount implements Identifiable<AccountNumber>
 
     private final AccountNumber number;
     private final String owner;
-    private double balance;
+    private double balance; // Защищён монитором этого счёта.
 
     protected BankAccount(AccountNumber number, String owner, double initialBalance)
     {
@@ -42,7 +42,7 @@ public abstract class BankAccount implements Identifiable<AccountNumber>
         return owner;
     }
 
-    public double getBalance()
+    public synchronized double getBalance()
     {
         return balance;
     }
@@ -51,7 +51,7 @@ public abstract class BankAccount implements Identifiable<AccountNumber>
      * Пополнение счёта.
      * Сумма должна быть строго положительной.
      */
-    public void deposit(double amount)
+    public synchronized void deposit(double amount)
     {
         if (amount <= 0)
             throw new IllegalArgumentException("Amount must be positive");
@@ -68,17 +68,17 @@ public abstract class BankAccount implements Identifiable<AccountNumber>
      */
     public abstract void withdraw(double amount);
 
-    protected void setBalance(double newBalance)
+    protected synchronized void setBalance(double newBalance)
     {
         this.balance = newBalance;
     }
 
-    protected void increaseBalance(double amount)
+    protected synchronized void increaseBalance(double amount)
     {
         this.balance = this.balance + amount;
     }
 
-    protected void decreaseBalance(double amount)
+    protected synchronized void decreaseBalance(double amount)
     {
         this.balance = this.balance - amount;
     }
@@ -89,7 +89,7 @@ public abstract class BankAccount implements Identifiable<AccountNumber>
         return getClass().getSimpleName() + "{" +
                 "number='" + number.value() + '\'' +
                 ", owner='" + owner + '\'' +
-                ", balance=" + balance +
+                ", balance=" + getBalance() +
                 '}';
     }
 
