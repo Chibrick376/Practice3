@@ -4,6 +4,7 @@ import org.example.bank.application.BlockedAccountRegistry;
 import org.example.bank.application.TransactionJournal;
 import org.example.bank.application.TransferService;
 import org.example.bank.domain.AccountNumber;
+import org.example.bank.domain.AccountUtils;
 import org.example.bank.domain.BankAccount;
 import org.example.bank.domain.DebitAccount;
 import org.example.bank.domain.NoCommission;
@@ -25,6 +26,8 @@ public class ConcurrentBankDemo
                 new DebitAccount(new AccountNumber("0000000004"), "D", STARTING_BALANCE),
                 new DebitAccount(new AccountNumber("0000000005"), "E", STARTING_BALANCE));
 
+        double initialTotal = AccountUtils.totalBalance(accounts);
+
         BankClient[] clients = new BankClient[CLIENT_COUNT];
         Thread[] threads = new Thread[CLIENT_COUNT];
 
@@ -42,6 +45,8 @@ public class ConcurrentBankDemo
         }
 
         awaitClients(threads);
+        double finalTotal = AccountUtils.totalBalance(accounts);
+
         for (int i = 0; i < CLIENT_COUNT; i++)
         {
             System.out.printf("%s: attempts=%d, rejected=%d%n",
@@ -51,6 +56,9 @@ public class ConcurrentBankDemo
         {
             System.out.printf("Account %s = %.0f%n", account.getOwner(), account.getBalance());
         }
+        System.out.printf("INITIAL_TOTAL = %.0f%n", initialTotal);
+        System.out.printf("FINAL_TOTAL = %.0f%n", finalTotal);
+        System.out.println("Invariant preserved: " + (initialTotal == finalTotal));
     }
 
     private static void awaitClients(Thread[] threads)
