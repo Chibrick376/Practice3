@@ -1,0 +1,76 @@
+package org.example.bank.concurrency;
+
+import org.example.bank.application.BlockedAccountRegistry;
+import org.example.bank.application.TransactionJournal;
+import org.example.bank.application.TransferService;
+import org.example.bank.domain.AccountNumber;
+import org.example.bank.domain.BankAccount;
+import org.example.bank.domain.DebitAccount;
+import org.example.bank.domain.NoCommission;
+
+import java.util.List;
+
+public class ConcurrentBankDemo
+{
+    private static final int CLIENT_COUNT = 5;
+    private static final int ATTEMPTS_PER_CLIENT = 10_000;
+    private static final double STARTING_BALANCE = 100_000;
+
+    public static void main(String[] args)
+    {
+        List<BankAccount> accounts = List.of(
+                new DebitAccount(new AccountNumber("0000000001"), "A", STARTING_BALANCE),
+                new DebitAccount(new AccountNumber("0000000002"), "B", STARTING_BALANCE),
+                new DebitAccount(new AccountNumber("0000000003"), "C", STARTING_BALANCE),
+                new DebitAccount(new AccountNumber("0000000004"), "D", STARTING_BALANCE),
+                new DebitAccount(new AccountNumber("0000000005"), "E", STARTING_BALANCE));
+
+        BankClient[] clients = new BankClient[CLIENT_COUNT];
+        Thread[] threads = new Thread[CLIENT_COUNT];
+
+        for (int i = 0; i < CLIENT_COUNT; i++)
+        {
+            TransferService transfers = new TransferService(
+                    new NoCommission(), message -> {}, new BlockedAccountRegistry(), new TransactionJournal());
+            clients[i] = new BankClient(accounts, transfers, ATTEMPTS_PER_CLIENT);
+            threads[i] = new Thread(clients[i], "bank-client-" + (i + 1));
+        }
+
+        for (Thread thread : threads)
+        {
+            thread.start();
+        }
+
+        awaitClients(threads);
+        for (int i = 0; i < CLIENT_COUNT; i++)
+        {
+            System.out.printf("%s: attempts=%d, rejected=%d%n",
+                    threads[i].getName(), ATTEMPTS_PER_CLIENT, clients[i].failedTransfers());
+        }
+        for (BankAccount account : accounts)
+        {
+            System.out.printf("Account %s = %.0f%n", account.getOwner(), account.getBalance());
+        }
+    }
+
+    private static void awaitClients(Thread[] threads)
+    {
+        boolean interrupted = false;
+        for (Thread thread : threads)
+        {
+            while (thread.isAlive())
+            {
+                try
+                {
+                    thread.join();
+                }
+                catch (InterruptedException exception)
+                {
+                    interrupted = true;
+                }
+            }
+        }
+        if (interrupted)
+            Thread.currentThread().interrupt();
+    }
+}
