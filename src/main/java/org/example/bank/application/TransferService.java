@@ -80,9 +80,15 @@ public class TransferService
         double commission = commissionPolicy.calculate(amount);
         double total = amount + commission;
 
-        from.withdraw(total);
-
-        to.deposit(amount);
+        // Используем те же мониторы, что и операции с балансом одного счёта.
+        synchronized (from)
+        {
+            synchronized (to)
+            {
+                from.withdraw(total);
+                to.deposit(amount);
+            }
+        }
 
         Transaction transaction = new Transaction(
                 TransactionType.TRANSFER,
