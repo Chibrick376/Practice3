@@ -14,6 +14,7 @@ public class TransferService
 {
 
     private static final double MAX_TRANSFER_AMOUNT = 50_000;
+    private static final Object SAME_NUMBER_LOCK = new Object();
 
     private final CommissionPolicy commissionPolicy;
     private final TransferEventPublisher transferEvents;
@@ -80,15 +81,7 @@ public class TransferService
         double commission = commissionPolicy.calculate(amount);
         double total = amount + commission;
 
-        // Используем те же мониторы, что и операции с балансом одного счёта.
-        synchronized (from)
-        {
-            synchronized (to)
-            {
-                from.withdraw(total);
-                to.deposit(amount);
-            }
-        }
+        moveBalance(from, to, amount, total);
 
         Transaction transaction = new Transaction(
                 TransactionType.TRANSFER,
@@ -99,5 +92,36 @@ public class TransferService
         );
         journal.add(transaction);
         transferEvents.publish(transaction);
+    }
+
+    private void moveBalance(BankAccount from, BankAccount to, double amount, double total)
+    {
+        int order = from.getNumber().value().compareTo(to.getNumber().value());
+        if (order == 0)
+        {
+            // Разные объекты могут иметь одинаковый номер. Сериализуем только такие переводы.
+            synchronized (SAME_NUMBER_LOCK)
+            {
+                moveBalanceWithLocks(from, to, from, to, amount, total);
+            }
+            return;
+        }
+
+        BankAccount first = order < 0 ? from : to;
+        BankAccount second = order < 0 ? to : from;
+        moveBalanceWithLocks(first, second, from, to, amount, total);
+    }
+
+    private void moveBalanceWithLocks(BankAccount first, BankAccount second,
+                                      BankAccount from, BankAccount to, double amount, double total)
+    {
+        synchronized (first)
+        {
+            synchronized (second)
+            {
+                from.withdraw(total);
+                to.deposit(amount);
+            }
+        }
     }
 }
