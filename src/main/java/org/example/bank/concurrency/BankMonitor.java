@@ -3,7 +3,6 @@ package org.example.bank.concurrency;
 import org.example.bank.domain.AccountUtils;
 import org.example.bank.domain.BankAccount;
 
-import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 
@@ -13,9 +12,8 @@ final class BankMonitor implements Runnable
 
     private final List<BankAccount> orderedAccounts;
     private final double expectedTotal;
-    private final Thread[] clients;
 
-    BankMonitor(List<BankAccount> accounts, double expectedTotal, Thread[] clients)
+    BankMonitor(List<BankAccount> accounts, double expectedTotal)
     {
         if (accounts.stream().map(BankAccount::getNumber).distinct().count() != accounts.size())
             throw new IllegalArgumentException("Monitor requires unique account numbers");
@@ -24,28 +22,24 @@ final class BankMonitor implements Runnable
                 .sorted(Comparator.comparing(account -> account.getNumber().value()))
                 .toList();
         this.expectedTotal = expectedTotal;
-        this.clients = clients.clone();
     }
 
     @Override
     public void run()
     {
-        do
+        try
         {
-            double total = snapshotTotal(0);
-            System.out.printf("[MONITOR] total=%.0f %s%n", total, total == expectedTotal ? "OK" : "ERROR");
-
-            try
+            while (!Thread.currentThread().isInterrupted())
             {
+                double total = snapshotTotal(0);
+                System.out.printf("[MONITOR] total=%.0f %s%n", total, total == expectedTotal ? "OK" : "ERROR");
                 Thread.sleep(CHECK_INTERVAL_MS);
             }
-            catch (InterruptedException exception)
-            {
-                Thread.currentThread().interrupt();
-                return;
-            }
         }
-        while (Arrays.stream(clients).anyMatch(Thread::isAlive));
+        catch (InterruptedException exception)
+        {
+            Thread.currentThread().interrupt();
+        }
     }
 
     private double snapshotTotal(int index)

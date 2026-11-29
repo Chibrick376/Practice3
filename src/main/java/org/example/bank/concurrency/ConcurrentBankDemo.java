@@ -44,11 +44,18 @@ public class ConcurrentBankDemo
             thread.start();
         }
 
-        Thread monitor = new Thread(new BankMonitor(accounts, initialTotal, threads), "bank-monitor");
+        Thread monitor = new Thread(new BankMonitor(accounts, initialTotal), "bank-monitor");
         monitor.start();
 
-        awaitThreads(threads);
-        awaitThreads(monitor);
+        try
+        {
+            awaitThreads(threads);
+        }
+        finally
+        {
+            monitor.interrupt();
+            awaitThreads(monitor);
+        }
         double finalTotal = AccountUtils.totalBalance(accounts);
 
         for (int i = 0; i < CLIENT_COUNT; i++)
