@@ -44,7 +44,11 @@ public class ConcurrentBankDemo
             thread.start();
         }
 
-        awaitClients(threads);
+        Thread monitor = new Thread(new BankMonitor(accounts, initialTotal, threads), "bank-monitor");
+        monitor.start();
+
+        awaitThreads(threads);
+        awaitThreads(monitor);
         double finalTotal = AccountUtils.totalBalance(accounts);
 
         for (int i = 0; i < CLIENT_COUNT; i++)
@@ -61,7 +65,7 @@ public class ConcurrentBankDemo
         System.out.println("Invariant preserved: " + (initialTotal == finalTotal));
     }
 
-    private static void awaitClients(Thread[] threads)
+    private static void awaitThreads(Thread... threads)
     {
         boolean interrupted = false;
         for (Thread thread : threads)
