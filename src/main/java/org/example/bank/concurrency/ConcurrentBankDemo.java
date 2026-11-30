@@ -28,6 +28,7 @@ public class ConcurrentBankDemo
 
         double initialTotal = AccountUtils.totalBalance(accounts);
 
+        TransferStatistics statistics = new TransferStatistics();
         BankClient[] clients = new BankClient[CLIENT_COUNT];
         Thread[] threads = new Thread[CLIENT_COUNT];
 
@@ -35,7 +36,7 @@ public class ConcurrentBankDemo
         {
             TransferService transfers = new TransferService(
                     new NoCommission(), message -> {}, new BlockedAccountRegistry(), new TransactionJournal());
-            clients[i] = new BankClient(accounts, transfers, ATTEMPTS_PER_CLIENT);
+            clients[i] = new BankClient(accounts, transfers, statistics, ATTEMPTS_PER_CLIENT);
             threads[i] = new Thread(clients[i], "bank-client-" + (i + 1));
         }
 
@@ -70,6 +71,14 @@ public class ConcurrentBankDemo
         System.out.printf("INITIAL_TOTAL = %.0f%n", initialTotal);
         System.out.printf("FINAL_TOTAL = %.0f%n", finalTotal);
         System.out.println("Invariant preserved: " + (initialTotal == finalTotal));
+
+        int successes = statistics.successfulTransfers();
+        int failures = statistics.failedTransfers();
+        int totalAttempts = CLIENT_COUNT * ATTEMPTS_PER_CLIENT;
+        System.out.printf("successfulTransfers=%d, failedTransfers=%d, totalAttempts=%d%n",
+                successes, failures, totalAttempts);
+        if (successes + failures != totalAttempts)
+            throw new IllegalStateException("Transfer counts do not match the number of attempts");
     }
 
     private static void awaitThreads(Thread... threads)

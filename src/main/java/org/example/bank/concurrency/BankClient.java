@@ -11,13 +11,16 @@ final class BankClient implements Runnable
 {
     private final List<BankAccount> accounts;
     private final TransferService transfers;
+    private final TransferStatistics statistics;
     private final int attempts;
     private int failedTransfers;
 
-    BankClient(List<BankAccount> accounts, TransferService transfers, int attempts)
+    BankClient(List<BankAccount> accounts, TransferService transfers,
+               TransferStatistics statistics, int attempts)
     {
         this.accounts = accounts;
         this.transfers = transfers;
+        this.statistics = statistics;
         this.attempts = attempts;
     }
 
@@ -36,10 +39,12 @@ final class BankClient implements Runnable
             try
             {
                 transfers.transfer(accounts.get(from), accounts.get(to), amount);
+                statistics.recordSuccess();
             }
             catch (InsufficientFundsException exception)
             {
                 failedTransfers++;
+                statistics.recordFailure();
             }
         }
     }
